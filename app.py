@@ -1030,11 +1030,12 @@ async def api_account_add(request):
         body = await request.json()
         uid = str(body.get("uid", "")).strip()
         pwd = str(body.get("password", "")).strip()
+        region = str(body.get("region", "BD")).strip().upper() or "BD"
         if not uid or not pwd:
             return aiohttp.web.json_response({"ok": False, "status": "error", "error": "UID and password required"}, status=400)
         if uid in bot_state.account_workers and not bot_state.account_workers[uid].done():
             return aiohttp.web.json_response({"ok": False, "status": "error", "error": "Account worker already running"}, status=400)
-        task = asyncio.create_task(br_engine.account_loop_guest(uid, pwd))
+        task = asyncio.create_task(br_engine.account_loop_guest(uid, pwd, region_override=region))
         bot_state.account_workers[uid] = task
         return aiohttp.web.json_response({"ok": True, "status": "ok"})
     except Exception as e:
