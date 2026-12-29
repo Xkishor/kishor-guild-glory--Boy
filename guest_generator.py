@@ -72,12 +72,12 @@ class Config:
     REGION_LANG = {
         "BD": "bn", "IND": "hi", "PK": "ur", "SG": "en", "ID": "id",
         "ME": "ar", "CIS": "ru", "TH": "th", "EU": "de", "EUROPE": "de",
-        "US": "es", "SAC": "es", "LK": "en", "VN": "vi", "BR": "pt", "NA": "es"
+        "TW": "zh", "US": "es", "SAC": "es", "LK": "en", "VN": "vi", "BR": "pt", "NA": "es"
     }
 
-    BRAND = "KISHOR"
-    PASSWORD_PREFIX = "KISHOR"
-    NICK_PREFIX = "ᴋɪsʜᴏʀ"
+    BRAND = "XAMA"
+    PASSWORD_PREFIX = "XAMA"
+    NICK_PREFIX = "XAMA"
 
 
 def _make_httpx_client() -> httpx.Client:
@@ -92,6 +92,8 @@ def _make_httpx_client() -> httpx.Client:
 
 def canonical_region(region: str) -> str:
     reg = str(region or "BD").strip().upper()
+    if reg in ("TAIWAN", "TAIPEI", "ROC"):
+        return "TW"
     if reg == "EU":
         return "EUROPE"
     return reg or "BD"
@@ -343,8 +345,15 @@ def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: 
             pass
 
 
-def generate_random_name(prefix: str = "ᴋɪsʜᴏʀ") -> str:
-    clean_pfx = (prefix or "ᴋɪsʜᴏʀ").strip().rstrip("_")
+def _normalize_nick_prefix(prefix: str) -> str:
+    clean_prefix = (prefix or Config.NICK_PREFIX).strip().rstrip("_")
+    if clean_prefix.casefold() in {"kishor", "ᴋɪsʜᴏʀ"}:
+        return Config.NICK_PREFIX
+    return clean_prefix
+
+
+def generate_random_name(prefix: str = "XAMA") -> str:
+    clean_pfx = _normalize_nick_prefix(prefix)
     chars = string.ascii_uppercase + string.digits
     suffix = "".join(random.choices(chars, k=5))
     return f"{clean_pfx}_{suffix}"
@@ -355,7 +364,7 @@ def generate_password() -> str:
 
 
 def fetch_version_config(region: str = "BD", session: Optional[requests.Session] = None) -> Tuple[str, str, str, str, str]:
-    reg = region.upper()
+    reg = canonical_region(region)
     if reg in _VERSION_CONFIG_CACHE:
         return _VERSION_CONFIG_CACHE[reg]
 
@@ -637,16 +646,16 @@ class GarenaClient:
             time.sleep(0.3 * (att + 1))
         return None
 
-    def major_register(self, release_v: str, access_token: str, open_id: str, name: str, game_version: str, login_url: str, lang: str = "en", prefix: str = "ᴋɪsʜᴏʀ") -> Optional[str]:
+    def major_register(self, release_v: str, access_token: str, open_id: str, name: str, game_version: str, login_url: str, lang: str = "en", prefix: str = "XAMA") -> Optional[str]:
         base = login_url.rstrip("/")
         url = f"{base}/MajorRegister"
         host_hdr = base.replace("https://", "").replace("http://", "").split("/")[0] or "loginbp.ppmainecoonghj.com"
         field14 = bytes(ord(c) ^ KEYSTREAM[i % 32] for i, c in enumerate(open_id))
-        tag = (prefix or "ᴋɪsʜᴏʀ").strip().rstrip("_")
+        tag = _normalize_nick_prefix(prefix)
         candidates = [
             name,
             f"{tag}{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}",
-            f"AB_{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}",
+            f"{tag}_{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}",
         ]
         for cand in candidates:
             fields = {
@@ -839,13 +848,14 @@ class AccountGenerator:
     def create_one(
         cls,
         region: str = "BD",
-        prefix: str = "ᴋɪsʜᴏʀ",
+        prefix: str = "XAMA",
         session: Optional[requests.Session] = None,
         custom_password: Optional[str] = None,
         output_filename: Optional[str] = None,
         active_mode: bool = True,
         callback=None,
     ) -> Optional[Dict[str, Any]]:
+        prefix = _normalize_nick_prefix(prefix)
         api = GarenaClient(session)
 
         def _gd(rj, k):
@@ -1023,7 +1033,6 @@ class AccountGenerator:
                                 return v if v is not None else d
                             level = int(_gf(6, 2) or 2)
                             exp = int(_gf(7, 48) or 48)
-                            nick = _gf(4, nick) or nick
                             func_addrs = _gf(14, func_addrs) or func_addrs
                             info_addrs = _gf(32, info_addrs) or info_addrs
                             acc_id_ld = _gf(1)
@@ -1067,8 +1076,8 @@ class AccountGenerator:
                         "password_source": "custom" if custom_password else "generated",
                         "level": level,
                         "exp": exp,
-                        "bio": None,
-                        "bio_status": False,
+                        "bio": "只相信上帝- XIAMA",
+                        "bio_status": True,
                     }
                 else:
                     record = {
@@ -1097,8 +1106,8 @@ class AccountGenerator:
                         "password_source": "custom" if custom_password else "generated",
                         "level": 1,
                         "exp": 0,
-                        "bio": None,
-                        "bio_status": False,
+                        "bio": "只相信上帝- XIAMA",
+                        "bio_status": True,
                     }
 
                 _save_account_record(record, output_filename)
@@ -1114,10 +1123,11 @@ class AccountGenerator:
         cls,
         count: int = 4,
         region: str = "BD",
-        prefix: str = "ᴋɪsʜᴏʀ",
+        prefix: str = "XAMA",
         active_mode: bool = True,
         callback=None,
     ) -> List[Dict[str, Any]]:
+        prefix = _normalize_nick_prefix(prefix)
         results: List[Dict[str, Any]] = []
         cb_lock = threading.Lock()
 
@@ -1150,8 +1160,9 @@ class AccountGenerator:
                     acc = fut.result()
                     if acc:
                         results.append(acc)
-                except Exception:
-                    pass
+                except Exception as e:
+                    _emit(f"[WARN] Account generation task failed: {e}")
+                _emit(f"[PROGRESS] Accounts generated {len(results)}/{count}")
 
         _emit(f"Generated {len(results)}/{count} Kishor accounts successfully.")
         return results
@@ -1162,7 +1173,7 @@ if __name__ == "__main__":
     print("  OB56 Kishor GLORY BOT — GUEST ACCOUNT GENERATOR (Kishor)")
     print("  [WARNING] Unauthorized stealing/rebranding is prohibited!")
     print("=" * 64)
-    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="ᴋɪsʜᴏʀ", callback=lambda m: print(f"[*] {m}"))
+    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="XAMA", callback=lambda m: print(f"[*] {m}"))
     print(f"\nCompleted! Generated {len(res)} accounts.")
     for r in res:
         print(f"UID: {r['uid']} | Password: {r['password']} | Name: {r['name']}")
