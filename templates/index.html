@@ -139,6 +139,7 @@ body::after{width:460px;height:460px;bottom:-120px;right:-100px;background:radia
 .launch-btn{width:100%;height:45px;border-radius:11px;border:0;cursor:pointer;background:var(--grad);color:#fff;font-size:12.5px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden}
 .launch-btn.insufficient{background:rgba(24,12,12,.8);color:var(--muted);border:1px solid var(--line)}
 .launch-btn .fa-spinner{animation:kpSpin .8s linear infinite}
+.ga-terminal{height:220px;overflow:auto;margin-top:12px;padding:12px;background:#050807;border:1px solid rgba(52,211,153,.35);color:#86efac;font:11px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .groups-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .gh-l{display:flex;align-items:center;gap:10px}.gh-badge{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800;color:#ffd45e;background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.25)}
 .gh-r{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:10.5px}.gh-r .ref{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.28);color:#fff3d1;font-weight:700;cursor:pointer}
@@ -595,13 +596,32 @@ h1,h2,h3,.brand-name,.tb-brand,.tb-name,.intro-title,.ch-title,.card-title,.bb-t
                 <div class="launch-caption"><i class="fa-solid fa-sparkles"></i><span>Choose your region, enter the clan ID, then set your bot count.</span></div>
                 <div class="form-grid-3">
                     <div class="field"><label><i class="fa-solid fa-earth-asia"></i>Region</label>
-                        <select id="g-region"><option value="BD">BD - Bangladesh</option><option value="IND">IND - India</option><option value="ID">ID - Indonesia</option><option value="ME">ME - Middle East</option><option value="PK">PK - Pakistan</option><option value="VN">VN - Vietnam</option><option value="TH">TH - Thailand</option><option value="BR">BR - Brazil</option><option value="NA">NA - North America</option></select></div>
+                        <select id="g-region"><option value="BD">BD - Bangladesh</option><option value="IND">IND - India</option><option value="ID">ID - Indonesia</option><option value="ME">ME - Middle East</option><option value="PK">PK - Pakistan</option><option value="VN">VN - Vietnam</option><option value="TH">TH - Thailand</option><option value="TW">TW - Taiwan</option><option value="BR">BR - Brazil</option><option value="NA">NA - North America</option></select></div>
                     <div class="field"><label><i class="fa-solid fa-users"></i>Clan ID</label><input id="g-clan" type="text" placeholder="Enter guild ID (e.g. 3101807266)" inputmode="numeric"></div>
                     <div class="field"><label><i class="fa-solid fa-robot"></i>Squad Size</label>
                         <select id="g-count"><option value="1">1 Bot</option><option value="2">2 Bots</option><option value="3">3 Bots</option><option value="4" selected>4 Bots (Full Squad)</option></select></div>
                 </div>
                 <div class="launch-footer"><div class="lf-note"><i class="fa-solid fa-shield-halved"></i><span>Isolated 4-bot squads run independently in parallel.</span></div><div class="lf-cost">Cost: <span id="g-cost">4 credits</span></div></div>
                 <button type="button" class="launch-btn shine-btn" id="launch-btn" onclick="launchGroup()"><i class="fa-solid fa-bolt"></i><span id="launch-text">Insufficient Credits</span></button>
+            </div>
+            <div class="card">
+                <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Generate Accounts</div></div>
+                <div class="launch-caption"><i class="fa-solid fa-earth-asia"></i><span>Generate Taiwan accounts only. Each account costs 1 credit.</span></div>
+                <div class="form-grid-3">
+                    <div class="field"><label><i class="fa-solid fa-earth-asia"></i>Region</label>
+                        <select id="ga-region"><option value="TW">TW - Taiwan</option></select></div>
+                    <div class="field"><label><i class="fa-solid fa-users"></i>Number of Accounts</label>
+                        <select id="ga-count"></select></div>
+                    <div class="field"><label><i class="fa-solid fa-coins"></i>Cost</label><input id="ga-cost" type="text" value="1 credit" readonly></div>
+                </div>
+                <button type="button" class="launch-btn shine-btn" id="ga-btn" onclick="generateAccounts()"><i class="fa-solid fa-user-plus"></i><span id="ga-btn-text">Generate Accounts</span></button>
+                <div id="ga-status" class="msg" aria-live="polite"></div>
+                <pre id="ga-terminal" class="ga-terminal" role="log" aria-live="polite">Waiting for account generation...</pre>
+                <div id="ga-results-wrap" style="display:none;margin-top:12px">
+                    <label for="ga-results" style="display:block;margin-bottom:7px;color:var(--dim);font-size:10px;font-weight:800;text-transform:uppercase">Account ID:Password</label>
+                    <textarea id="ga-results" readonly spellcheck="false" autocomplete="off" style="width:100%;min-height:150px;padding:10px 12px;background:rgba(10,5,5,.75);border:1px solid var(--line);color:#fffaf0;font:12px/1.6 JetBrains Mono,monospace;resize:vertical"></textarea>
+                    <button type="button" class="btn" style="margin-top:8px" onclick="copyText($('ga-results').value,'Account credentials')"><i class="fa-solid fa-copy"></i>Copy Credentials</button>
+                </div>
             </div>
             <div class="card">
                 <div class="groups-head">
@@ -869,6 +889,16 @@ function updateLaunchButton(){
     if(me.credits >= count){ btn.disabled = false; btn.classList.remove("insufficient"); txt.innerText = "Launch Guild"; }
     else { btn.disabled = true; btn.classList.add("insufficient"); txt.innerText = `Insufficient Credits (Need ${count}, Have ${me.credits})`; }
 }
+
+for(let count=1; count<=100; count++){
+    const option = document.createElement("option");
+    option.value = String(count); option.textContent = `${count} account${count === 1 ? "" : "s"}`;
+    $("ga-count").appendChild(option);
+}
+$("ga-count").addEventListener("change", ()=>{
+    const count = parseInt($("ga-count").value, 10) || 1;
+    $("ga-cost").value = `${count} credit${count === 1 ? "" : "s"}`;
+});
 
 function setSquadFilter(mode, btn){
     _squadFilter = mode || "all";
@@ -1142,13 +1172,88 @@ async function launchGroup(){
                 const pd = await (await fetch("/api/progress")).json(), m = pd.create_meta || {}, st = Number(m.step||1), dn = Number(m.done||0), tot = Number(m.total||count);
                 $("lm-s1").className = "lm-st "+(st>1?"done":"active"); $("lm-l1").className = "lm-line "+(st>1?"done":"");
                 $("lm-s2").className = "lm-st "+(st>=3?"done":(st===2?"active":"")); $("lm-l2").className = "lm-line "+(st>=3?"done":"");
-                $("lm-s3").className = "lm-st "+(st>=3?"active":""); $("lm-gen-title").innerText = `Generating · ${dn}/${tot}`; $("lm-gen-count").innerText = `${dn} / ${tot}`;
+                $("lm-s3").className = "lm-st "+(st>=3?"active":""); $("lm-gen-title").innerText = st>=3 ? "Starting guild bots" : `Generating accounts · ${dn} of ${tot}`; $("lm-gen-count").innerText = `${dn} / ${tot}`;
                 $("lm-bar-fill").style.width = (st>=3?96:Math.max(10,Math.round((dn/Math.max(1,tot))*85)))+"%"; $("lm-live-msg").innerText = m.stage_text || "Working...";
                 if(!pd.creating && (Date.now()-_launchStartedAt) > 1200){ done = true; $("lm-s3").className = "lm-st done"; $("lm-bar-fill").style.width = "100%"; $("lm-foot-btn").innerText = "Group Ready ✓"; loadBots(); setTimeout(closeLaunchModal, 1000); }
             }catch(_){}
         };
         _launchPollInt = setInterval(poll, 650); poll();
     }catch(_){ toast("Network error", "error"); closeLaunchModal(); }
+}
+
+let _accountGenerationPollInt = null;
+function stopAccountGenerationPoll(){
+    if(_accountGenerationPollInt){ clearInterval(_accountGenerationPollInt); _accountGenerationPollInt = null; }
+    $("ga-btn").disabled = false;
+    $("ga-btn").querySelector("i").className = "fa-solid fa-user-plus";
+    $("ga-btn-text").innerText = "Generate Accounts";
+}
+async function pollAccountGeneration(){
+    try{
+        const response = await fetch("/api/user/generate_accounts/status");
+        const data = await response.json();
+        if(!data.ok) throw Error(data.error || "Unable to read generation status");
+        const job = data.job || {};
+        if(Number.isFinite(Number(data.credits_left))){
+            me.credits = Number(data.credits_left);
+            $("credits-value").innerText = data.credits_left;
+            $("acc-credits").innerText = data.credits_left;
+        }
+        $("ga-status").className = "msg";
+        $("ga-status").innerText = job.status === "running"
+            ? `${job.stage || "Generating Taiwan accounts"} (${job.done || 0}/${job.total || 0})`
+            : "";
+        $("ga-terminal").textContent = (job.logs || []).join("\n") || "Waiting for generator output...";
+        $("ga-terminal").scrollTop = $("ga-terminal").scrollHeight;
+        if(job.status === "completed"){
+            const credentials = job.credentials || [];
+            $("ga-results").value = credentials.join("\n");
+            $("ga-results-wrap").style.display = credentials.length ? "block" : "none";
+            $("ga-status").className = credentials.length && !job.credit_error ? "msg ok" : "msg err";
+            $("ga-status").innerText = `Generated ${credentials.length} of ${job.total} Taiwan accounts.${job.credit_error ? " " + job.credit_error : ""}`;
+            stopAccountGenerationPoll();
+        }else if(job.status === "failed"){
+            $("ga-results-wrap").style.display = "none";
+            $("ga-status").className = "msg err";
+            $("ga-status").innerText = `${job.error || "Account generation failed."}${job.credit_error ? " " + job.credit_error : ""}`;
+            stopAccountGenerationPoll();
+        }
+    }catch(error){
+        $("ga-status").className = "msg err";
+        $("ga-status").innerText = error.message || "Could not check generation status.";
+        stopAccountGenerationPoll();
+    }
+}
+async function generateAccounts(){
+    const count = parseInt($("ga-count").value, 10), region = $("ga-region").value;
+    if(!Number.isInteger(count) || count < 1 || count > 100){ toast("Choose between 1 and 100 accounts", "error"); return; }
+    if(me.credits < count){ toast("Not enough credits", "error"); return; }
+    $("ga-results-wrap").style.display = "none";
+    $("ga-results").value = "";
+    $("ga-status").className = "msg";
+    $("ga-status").innerText = "Starting Taiwan account generation...";
+    $("ga-terminal").textContent = "Starting Taiwan account generation...";
+    $("ga-btn").disabled = true;
+    $("ga-btn").querySelector("i").className = "fa-solid fa-spinner";
+    $("ga-btn-text").innerText = "Generating...";
+    try{
+        const response = await fetch("/api/user/generate_accounts", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({count, region})
+        });
+        const data = await response.json();
+        if(!data.ok) throw Error(data.error || "Account generation failed.");
+        me.credits = data.credits_left;
+        $("credits-value").innerText = data.credits_left;
+        $("acc-credits").innerText = data.credits_left;
+        _accountGenerationPollInt = setInterval(pollAccountGeneration, 1200);
+        await pollAccountGeneration();
+    }catch(error){
+        $("ga-status").className = "msg err";
+        $("ga-status").innerText = error.message || "Account generation failed.";
+        stopAccountGenerationPoll();
+    }
 }
 
 async function redeemCoupon(){

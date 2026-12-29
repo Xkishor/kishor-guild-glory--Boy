@@ -77,7 +77,7 @@ class Config:
 
     BRAND = "XAMA"
     PASSWORD_PREFIX = "XAMA"
-    NICK_PREFIX = "Xama"
+    NICK_PREFIX = "XAMA"
 
 
 def _make_httpx_client() -> httpx.Client:
@@ -345,8 +345,15 @@ def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: 
             pass
 
 
-def generate_random_name(prefix: str = "Xama") -> str:
-    clean_pfx = (prefix or "Xama").strip().rstrip("_")
+def _normalize_nick_prefix(prefix: str) -> str:
+    clean_prefix = (prefix or Config.NICK_PREFIX).strip().rstrip("_")
+    if clean_prefix.casefold() in {"kishor", "ᴋɪsʜᴏʀ"}:
+        return Config.NICK_PREFIX
+    return clean_prefix
+
+
+def generate_random_name(prefix: str = "XAMA") -> str:
+    clean_pfx = _normalize_nick_prefix(prefix)
     chars = string.ascii_uppercase + string.digits
     suffix = "".join(random.choices(chars, k=5))
     return f"{clean_pfx}_{suffix}"
@@ -639,12 +646,12 @@ class GarenaClient:
             time.sleep(0.3 * (att + 1))
         return None
 
-    def major_register(self, release_v: str, access_token: str, open_id: str, name: str, game_version: str, login_url: str, lang: str = "en", prefix: str = "Xama") -> Optional[str]:
+    def major_register(self, release_v: str, access_token: str, open_id: str, name: str, game_version: str, login_url: str, lang: str = "en", prefix: str = "XAMA") -> Optional[str]:
         base = login_url.rstrip("/")
         url = f"{base}/MajorRegister"
         host_hdr = base.replace("https://", "").replace("http://", "").split("/")[0] or "loginbp.ppmainecoonghj.com"
         field14 = bytes(ord(c) ^ KEYSTREAM[i % 32] for i, c in enumerate(open_id))
-        tag = (prefix or "Xama").strip().rstrip("_")
+        tag = _normalize_nick_prefix(prefix)
         candidates = [
             name,
             f"{tag}{''.join(random.choices(string.ascii_uppercase + string.digits, k=5))}",
@@ -841,13 +848,14 @@ class AccountGenerator:
     def create_one(
         cls,
         region: str = "BD",
-        prefix: str = "Xama",
+        prefix: str = "XAMA",
         session: Optional[requests.Session] = None,
         custom_password: Optional[str] = None,
         output_filename: Optional[str] = None,
         active_mode: bool = True,
         callback=None,
     ) -> Optional[Dict[str, Any]]:
+        prefix = _normalize_nick_prefix(prefix)
         api = GarenaClient(session)
 
         def _gd(rj, k):
@@ -1115,10 +1123,11 @@ class AccountGenerator:
         cls,
         count: int = 4,
         region: str = "BD",
-        prefix: str = "Xama",
+        prefix: str = "XAMA",
         active_mode: bool = True,
         callback=None,
     ) -> List[Dict[str, Any]]:
+        prefix = _normalize_nick_prefix(prefix)
         results: List[Dict[str, Any]] = []
         cb_lock = threading.Lock()
 
@@ -1151,8 +1160,9 @@ class AccountGenerator:
                     acc = fut.result()
                     if acc:
                         results.append(acc)
-                except Exception:
-                    pass
+                except Exception as e:
+                    _emit(f"[WARN] Account generation task failed: {e}")
+                _emit(f"[PROGRESS] Accounts generated {len(results)}/{count}")
 
         _emit(f"Generated {len(results)}/{count} Kishor accounts successfully.")
         return results
@@ -1163,7 +1173,7 @@ if __name__ == "__main__":
     print("  OB56 Kishor GLORY BOT — GUEST ACCOUNT GENERATOR (Kishor)")
     print("  [WARNING] Unauthorized stealing/rebranding is prohibited!")
     print("=" * 64)
-    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="Xama", callback=lambda m: print(f"[*] {m}"))
+    res = AccountGenerator.generate_batch(count=4, region="BD", prefix="XAMA", callback=lambda m: print(f"[*] {m}"))
     print(f"\nCompleted! Generated {len(res)} accounts.")
     for r in res:
         print(f"UID: {r['uid']} | Password: {r['password']} | Name: {r['name']}")

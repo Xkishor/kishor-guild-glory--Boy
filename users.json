@@ -1,0 +1,109 @@
+{
+  "admin": {
+    "password": "7eee193fa6098c41bfbde13866f1a6c64c408c670b610f59016885e7bf26c61e",
+    "is_admin": true,
+    "credits": 1000000,
+    "guilds": [],
+    "created": 1797904917.3315082
+  },
+  "xama": {
+    "password": "bcb15f821479b4d5772bd0ca866c00ad5f926e3580720659cc80d39c9d09802a",
+    "is_admin": false,
+    "credits": 1000000,
+    "guilds": [
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1797905849.0333211
+      },
+      {
+        "guild_id": "435455342",
+        "clan_id": "435455342",
+        "count": 4,
+        "region": "BD",
+        "at": 1797974756.1677463
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798062850.171206
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798062882.0485332
+      },
+      {
+        "guild_id": "231213213",
+        "clan_id": "231213213",
+        "count": 4,
+        "region": "BD",
+        "at": 1798138564.8888497
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798496367.2938445
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798496525.0940592
+      }
+    ],
+    "created": 1797904937.711025
+  },
+  "xama1": {
+    "password": "bcb15f821479b4d5772bd0ca866c00ad5f926e3580720659cc80d39c9d09802a",
+    "is_admin": false,
+    "credits": 1000000,
+    "guilds": [
+      {
+        "guild_id": "231213213",
+        "clan_id": "231213213",
+        "count": 4,
+        "region": "TW",
+        "at": 1798138632.9650998
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798138793.5558624
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798138882.9562154
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798138956.2309978
+      },
+      {
+        "guild_id": "3100680647",
+        "clan_id": "3100680647",
+        "count": 4,
+        "region": "TW",
+        "at": 1798139140.3627782
+      }
+    ],
+    "created": 1798138628.4236982
+  }
+}
